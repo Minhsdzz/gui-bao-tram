@@ -9,49 +9,15 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            height: 100vh; background: #070913; overflow: hidden;
-            font-family: 'Quicksand', sans-serif; perspective: 1000px;
-            color: white; display: flex; justify-content: center; align-items: center;
+            height: 100vh; background: #040509; overflow: hidden;
+            font-family: 'Quicksand', sans-serif; color: white;
+            display: flex; justify-content: center; align-items: center;
         }
 
-        /* Bầu trời sao tương tác */
-        #sky-wrapper {
-            position: absolute; top: -5%; left: -5%; width: 110%; height: 110%;
-            z-index: 0; pointer-events: none; opacity: 0; transition: opacity 2s ease;
-        }
-
-        .star {
-            position: absolute; background: white; border-radius: 50%;
-            animation: twinkle infinite alternate;
-        }
-
-        @keyframes twinkle {
-            0% { opacity: 0.1; transform: scale(0.8); }
-            100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px #fff; }
-        }
-
-        /* Mặt trăng rực rỡ */
-        .moon {
-            position: absolute; top: 15%; left: 50%; transform: translateX(-50%);
-            width: 150px; height: 150px; border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #fffdfa, #fcebb6);
-            box-shadow: 0 0 60px 10px rgba(252, 235, 182, 0.6), 0 0 120px 30px rgba(252, 235, 182, 0.2);
-            opacity: 0.8; z-index: 0;
-        }
-
-        /* Sao băng */
-        .shooting-star {
-            position: absolute;
-            width: 100px; height: 2px;
-            background: linear-gradient(90deg, rgba(255,255,255,1), rgba(255,255,255,0));
-            transform: rotate(-45deg);
-            animation: shoot 2s linear forwards;
-            opacity: 0; z-index: 1;
-        }
-
-        @keyframes shoot {
-            0% { transform: translateX(0) translateY(0) rotate(-45deg); opacity: 1; }
-            100% { transform: translateX(-500px) translateY(500px) rotate(-45deg); opacity: 0; }
+        /* HTML5 Canvas cho hiệu ứng Hạt (Particles) */
+        #canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: auto; opacity: 0; transition: opacity 2s ease;
         }
 
         /* --- MÀN HÌNH CHỜ & PHONG BÌ 3D --- */
@@ -60,14 +26,14 @@
             background: linear-gradient(135deg, #1f1c2c 0%, #928dab 100%);
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             z-index: 100; transition: opacity 1.5s ease;
+            perspective: 1200px;
         }
 
         .envelope-container { position: relative; cursor: pointer; transition: transform 0.5s ease; transform-style: preserve-3d; }
         .envelope-container:hover { transform: translateY(-10px) scale(1.05) rotateX(5deg); }
         .envelope {
             width: 320px; height: 200px; background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
-            position: relative; border-radius: 12px;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.2);
+            position: relative; border-radius: 12px; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
         }
         .flap {
             position: absolute; top: 0; left: 0; border-top: 100px solid #ff5a7c;
@@ -83,7 +49,7 @@
             position: absolute; top: 75px; left: 50%; transform: translateX(-50%);
             width: 55px; height: 55px; background: radial-gradient(circle, #f39c12, #d35400);
             border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 26px; z-index: 5;
-            transition: opacity 0.4s; box-shadow: 0 4px 15px rgba(0,0,0,0.4); animation: pulseSeal 1.5s infinite;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4); animation: pulseSeal 1.5s infinite;
         }
         @keyframes pulseSeal {
             0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.7); }
@@ -93,36 +59,32 @@
         .letter-preview {
             position: absolute; width: 280px; height: 180px; background: #fffafa;
             top: 10px; left: 20px; z-index: 2; border-radius: 8px; border: 1px solid #d35400;
-            transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
-            display: flex; justify-content: center; align-items: center;
+            transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; justify-content: center; align-items: center;
             font-family: 'Dancing Script', cursive; color: #ff4f8a; font-size: 28px;
         }
         .envelope-container.open .flap { transform: rotateX(180deg); z-index: 1; }
         .envelope-container.open .seal { opacity: 0; }
         .envelope-container.open .letter-preview { transform: translateY(-130px) scale(1.05); z-index: 3; }
-
         .hint-text { margin-top: 50px; font-weight: 700; color: white; letter-spacing: 2px; animation: float 2s infinite ease-in-out; text-transform: uppercase; }
-
         @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
         /* --- MÀN HÌNH NỘI DUNG CHÍNH --- */
         #cinematic-container {
             width: 90%; max-width: 650px; text-align: center; z-index: 10;
-            display: none; flex-direction: column; align-items: center;
+            display: none; flex-direction: column; align-items: center; pointer-events: none;
         }
-
         .story-line {
-            font-size: 22px; line-height: 1.8; font-weight: 600;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8); opacity: 0; transform: translateY(20px);
-            transition: opacity 1.5s ease, transform 1.5s ease; margin-bottom: 25px; display: none;
+            font-size: 24px; line-height: 1.8; font-weight: 600; text-shadow: 0 2px 10px rgba(0,0,0,1);
+            opacity: 0; transform: translateY(20px); transition: opacity 1.5s ease, transform 1.5s ease;
+            margin-bottom: 25px; display: none;
         }
         .story-line.visible { opacity: 1; transform: translateY(0); display: block; }
-        .highlight { color: #ff7eb3; font-family: 'Dancing Script', cursive; font-size: 34px; font-weight: bold; text-shadow: 0 0 10px rgba(255,126,179,0.5); }
+        .highlight { color: #ff7eb3; font-family: 'Dancing Script', cursive; font-size: 38px; text-shadow: 0 0 15px rgba(255,126,179,0.8); }
 
-        /* --- MINI GAME: BÙA MAY MẮN --- */
+        /* --- BÙA MAY MẮN --- */
         .charm-wrapper {
             perspective: 1000px; display: none; margin-top: 20px; cursor: pointer;
-            width: 140px; height: 200px;
+            width: 150px; height: 210px; pointer-events: auto;
         }
         .charm {
             width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
@@ -132,33 +94,22 @@
         .charm-face {
             position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
             border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-direction: column;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.4); border: 3px solid #ffd700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 3px solid #ffd700;
         }
-        .charm-front {
-            background: linear-gradient(135deg, #8e2de2, #4a00e0);
-            color: #ffd700; font-size: 40px; animation: glowCharm 2s infinite alternate;
-        }
-        .charm-front::after { content: 'Chạm để lật 👆'; position: absolute; bottom: 15px; font-size: 14px; color: white; font-family: 'Quicksand', sans-serif; font-weight: bold; }
-        
-        .charm-back {
-            background: linear-gradient(135deg, #ff4f8a, #ff7eb3); transform: rotateY(180deg); color: white; text-align: center; padding: 10px;
-        }
-        .charm-back h2 { font-family: 'Dancing Script', cursive; font-size: 30px; margin-bottom: 10px; color: #ffd700; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
-        .charm-back p { font-size: 18px; font-weight: bold; }
-
-        @keyframes glowCharm { from { box-shadow: 0 0 10px rgba(142,45,226,0.5); } to { box-shadow: 0 0 30px rgba(142,45,226,1); } }
+        .charm-front { background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d); color: #ffd700; font-size: 45px; animation: glowCharm 2s infinite alternate; }
+        .charm-front::after { content: 'Chạm để lật 👆'; position: absolute; bottom: 15px; font-size: 15px; color: white; font-family: 'Quicksand', sans-serif; font-weight: bold; }
+        .charm-back { background: linear-gradient(135deg, #ff4f8a, #ff7eb3); transform: rotateY(180deg); color: white; text-align: center; padding: 10px; }
+        .charm-back h2 { font-family: 'Dancing Script', cursive; font-size: 32px; margin-bottom: 10px; color: #ffd700; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+        .charm-back p { font-size: 19px; font-weight: bold; }
+        @keyframes glowCharm { from { box-shadow: 0 0 10px rgba(253,187,45,0.3); } to { box-shadow: 0 0 30px rgba(253,187,45,0.8); } }
 
         .action-btn {
-            margin-top: 30px; padding: 15px 40px; border: none; border-radius: 30px;
+            margin-top: 30px; padding: 16px 45px; border: none; border-radius: 30px;
             background: linear-gradient(135deg, #ffd700, #ffa500); color: #000; font-size: 18px; font-weight: bold;
-            font-family: 'Quicksand', sans-serif; cursor: pointer; box-shadow: 0 10px 20px rgba(255, 165, 0, 0.4);
-            display: none; transition: transform 0.3s;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(255, 165, 0, 0.4); display: none; transition: transform 0.3s;
+            pointer-events: auto;
         }
         .action-btn:hover { transform: scale(1.1); }
-
-        .firework { position: absolute; pointer-events: none; font-size: 24px; animation: boom 1s ease-out forwards; z-index: 50; }
-        @keyframes boom { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(3) translateY(-30px); opacity: 0; } }
-
         .hidden-audio { position: absolute; width: 1px; height: 1px; top: -9999px; left: -9999px; opacity: 0; }
     </style>
 </head>
@@ -166,17 +117,11 @@
 
     <iframe class="hidden-audio" id="youtube-audio" src="https://www.youtube.com/embed/jPjQJYKhhk4?enablejsapi=1&autoplay=0&loop=1&playlist=jPjQJYKhhk4" frameborder="0" allow="autoplay"></iframe>
 
-    <div id="sky-wrapper">
-        <div class="moon"></div>
-        <div id="stars-container"></div>
-    </div>
+    <canvas id="canvas"></canvas>
 
     <div id="start-screen">
         <div class="envelope-container" id="envelope">
-            <div class="envelope">
-                <div class="flap"></div>
-                <div class="letter-preview">Gửi Bảo Trâm ✨</div>
-            </div>
+            <div class="envelope"><div class="flap"></div><div class="letter-preview">Gửi Bảo Trâm ✨</div></div>
             <div class="seal">💌</div>
         </div>
         <div class="hint-text">Chạm vào sáp niêm phong</div>
@@ -187,19 +132,121 @@
             <div class="charm" id="charm-inner">
                 <div class="charm-face charm-front">🔮</div>
                 <div class="charm-face charm-back">
-                    <h2>Bùa Bình An</h2>
-                    <p>Đậu<br>Nguyện Vọng 1</p>
-                    <div style="margin-top:5px; font-size: 24px;">🍀</div>
+                    <h2>Bùa Bình An</h2><p>Đậu<br>Nguyện Vọng 1</p><div style="margin-top:5px; font-size: 24px;">🍀</div>
                 </div>
             </div>
         </div>
-
-        <button class="action-btn" id="btn" onclick="window.location.href='https://www.facebook.com/share/18gLQXBmwp/'">
-            Nhận lời chúc thật 🎁
-        </button>
+        <button class="action-btn" id="btn" onclick="window.location.href='https://www.facebook.com/share/18gLQXBmwp/'">Nhận lời chúc thật 🎁</button>
     </div>
 
     <script>
+        // --- HỆ THỐNG MÔ PHỎNG VẬT LÝ HẠT (PARTICLE PHYSICS SYSTEM) ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        let particles = [];
+        let mouse = { x: -1000, y: -1000 };
+        let mode = 'scatter'; // 'scatter', 'heart', 'stars'
+        
+        const colors = ['#ff7eb3', '#ff758c', '#ffffff', '#ffd700'];
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.dest = { x: this.x, y: this.y };
+                this.r = Math.random() * 2 + 1;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.accX = 0; this.accY = 0;
+                this.friction = Math.random() * 0.05 + 0.9;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            render() {
+                this.accX = (this.dest.x - this.x) / 100;
+                this.accY = (this.dest.y - this.y) / 100;
+                this.vx += this.accX; this.vy += this.accY;
+                this.vx *= this.friction; this.vy *= this.friction;
+
+                // Tương tác đẩy hạt khi chuột lướt qua
+                let dx = this.x - mouse.x;
+                let dy = this.y - mouse.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < 100) {
+                    this.accX = dx / distance * 2;
+                    this.accY = dy / distance * 2;
+                    this.vx += this.accX; this.vy += this.accY;
+                }
+
+                this.x += this.vx; this.y += this.vy;
+
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            let particleCount = window.innerWidth < 600 ? 500 : 1200; // Tối ưu cho mobile
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        // Phương trình toán học tạo hình trái tim đồ thị
+        function formHeart() {
+            mode = 'heart';
+            let scale = Math.min(width, height) / 40;
+            particles.forEach((p) => {
+                let t = Math.random() * Math.PI * 2;
+                // Tham số phương trình trái tim
+                let x = 16 * Math.pow(Math.sin(t), 3);
+                let y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                
+                // Thêm độ nhiễu tự nhiên
+                let noiseX = (Math.random() - 0.5) * 20;
+                let noiseY = (Math.random() - 0.5) * 20;
+
+                p.dest.x = width / 2 + x * scale + noiseX;
+                p.dest.y = height / 2 - y * scale + noiseY - 30;
+            });
+        }
+
+        function formStars() {
+            mode = 'stars';
+            particles.forEach((p) => {
+                p.dest.x = Math.random() * width;
+                p.dest.y = Math.random() * height;
+                p.friction = 0.95;
+            });
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(4, 5, 9, 0.2)'; // Tạo bóng mờ cho hạt di chuyển
+            ctx.fillRect(0, 0, width, height);
+            particles.forEach(p => p.render());
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            if(mode === 'heart') formHeart();
+            else if(mode === 'stars') formStars();
+        });
+
+        canvas.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        canvas.addEventListener('touchmove', (e) => { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; });
+        canvas.addEventListener('mouseleave', () => { mouse.x = -1000; mouse.y = -1000; });
+        canvas.addEventListener('touchend', () => { mouse.x = -1000; mouse.y = -1000; });
+
+        initParticles();
+        animate();
+
+        // --- ĐIỀU KHIỂN KỊCH BẢN ĐIỆN ẢNH (CINEMATIC DIRECTOR) ---
         const storyTexts = [
             "<span class='highlight'>Gửi Bảo Trâm...</span>",
             "Chỉ còn một chặng đường ngắn nữa thôi là kỳ thi quan trọng nhất của tuổi 18 sẽ gõ cửa.",
@@ -209,54 +256,15 @@
             "Điểm số là quan trọng, nhưng sự nỗ lực không ngừng nghỉ của cậu suốt thời gian qua mới là điều rực rỡ nhất.",
             "Hãy cứ bình tĩnh, tự tin và làm bài bằng tất cả những gì cậu đã cất công gieo trồng.",
             "Dù kết quả có ra sao, cậu vẫn luôn là niềm tự hào.",
-            "Bước qua cánh cửa phòng thi, một bầu trời mới sẽ mở ra, và sẽ luôn có những người yêu thương, dõi theo cậu.",
-            "Vũ trụ có một món đồ muốn gửi tặng Bảo Trâm..."
+            "Bước qua cánh cửa phòng thi, một vũ trụ rực rỡ sẽ mở ra...",
+            "Và vũ trụ đó có một món đồ muốn gửi tặng Bảo Trâm."
         ];
 
         const envelope = document.getElementById("envelope");
         const startScreen = document.getElementById("start-screen");
         const cinematicContainer = document.getElementById("cinematic-container");
-        const skyWrapper = document.getElementById("sky-wrapper");
-        const starsContainer = document.getElementById("stars-container");
         const charmCard = document.getElementById("charm-card");
-        const charmInner = document.getElementById("charm-inner");
-        const btn = document.getElementById("btn");
 
-        // 1. Tạo bầu trời sao
-        function createStars() {
-            for (let i = 0; i < 120; i++) {
-                let star = document.createElement("div");
-                star.className = "star";
-                star.style.left = Math.random() * 100 + "%";
-                star.style.top = Math.random() * 100 + "%";
-                let size = Math.random() * 3;
-                star.style.width = size + "px"; star.style.height = size + "px";
-                star.style.animationDuration = (Math.random() * 3 + 1) + "s";
-                starsContainer.appendChild(star);
-            }
-        }
-        createStars();
-
-        // 2. Hiệu ứng Parallax (di chuyển bầu trời theo chuột/cảm ứng)
-        document.addEventListener("mousemove", (e) => {
-            let x = (window.innerWidth / 2 - e.pageX) / 40;
-            let y = (window.innerHeight / 2 - e.pageY) / 40;
-            skyWrapper.style.transform = `translate(${x}px, ${y}px)`;
-        });
-
-        // 3. Tạo sao băng ngẫu nhiên
-        setInterval(() => {
-            if(skyWrapper.style.opacity == "1") {
-                let s = document.createElement("div");
-                s.className = "shooting-star";
-                s.style.top = Math.random() * 30 + "vh";
-                s.style.left = Math.random() * 100 + "vw";
-                skyWrapper.appendChild(s);
-                setTimeout(() => s.remove(), 2000);
-            }
-        }, 4000);
-
-        // 4. Bắt đầu trải nghiệm khi lật phong bì
         envelope.addEventListener('click', () => {
             envelope.classList.add('open');
             document.getElementById('youtube-audio').contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
@@ -265,14 +273,25 @@
                 startScreen.style.opacity = '0';
                 setTimeout(() => {
                     startScreen.style.display = 'none';
-                    skyWrapper.style.opacity = '1';
-                    cinematicContainer.style.display = 'flex';
-                    playCinematicStory();
+                    canvas.style.opacity = '1';
+                    
+                    // Vẽ trái tim ánh sáng
+                    formHeart();
+                    
+                    // Giữ trái tim 5 giây, sau đó vỡ ra thành bầu trời sao
+                    setTimeout(() => {
+                        formStars();
+                        // Chờ các hạt phân tán xong mới hiện chữ
+                        setTimeout(() => {
+                            cinematicContainer.style.display = 'flex';
+                            playCinematicStory();
+                        }, 2000);
+                    }, 5000);
+
                 }, 1500);
             }, 1500);
         });
 
-        // 5. Chạy chữ điện ảnh
         async function playCinematicStory() {
             for (let i = 0; i < storyTexts.length; i++) {
                 let line = document.createElement("div");
@@ -290,4 +309,29 @@
                     await new Promise(r => setTimeout(r, 800)); 
                     line.style.display = "none";
                 } else {
-                    // Khi đến câu cuối cùng, hiện thẻ b
+                    await new Promise(r => setTimeout(r, 2000));
+                    charmCard.style.display = "block";
+                    setTimeout(() => { charmCard.style.opacity = "1"; }, 100);
+                }
+            }
+        }
+
+        let isFlipped = false;
+        charmCard.addEventListener('click', () => {
+            if(!isFlipped) {
+                document.getElementById("charm-inner").classList.add('flipped');
+                isFlipped = true;
+                
+                // Trái tim đập lại khi mở bùa
+                formHeart();
+
+                setTimeout(() => {
+                    const btn = document.getElementById("btn");
+                    btn.style.display = "inline-block";
+                    btn.scrollIntoView({ behavior: 'smooth' });
+                }, 1500);
+            }
+        });
+    </script>
+</body>
+</html>
