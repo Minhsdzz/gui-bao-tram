@@ -9,222 +9,155 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            /* Đổi sang màu hoàng hôn mộng mơ cực mượt */
-            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
-            overflow: hidden;
-            font-family: 'Quicksand', sans-serif;
-            perspective: 1200px; /* Thêm chiều sâu 3D cho body */
+            height: 100vh; background: #070913; overflow: hidden;
+            font-family: 'Quicksand', sans-serif; perspective: 1000px;
+            color: white; display: flex; justify-content: center; align-items: center;
         }
 
-        /* --- HỆ THỐNG HẠT SÁNG BẰNG CSS --- */
-        .firefly {
+        /* Bầu trời sao tương tác */
+        #sky-wrapper {
+            position: absolute; top: -5%; left: -5%; width: 110%; height: 110%;
+            z-index: 0; pointer-events: none; opacity: 0; transition: opacity 2s ease;
+        }
+
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            animation: twinkle infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.1; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px #fff; }
+        }
+
+        /* Mặt trăng rực rỡ */
+        .moon {
+            position: absolute; top: 15%; left: 50%; transform: translateX(-50%);
+            width: 150px; height: 150px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fffdfa, #fcebb6);
+            box-shadow: 0 0 60px 10px rgba(252, 235, 182, 0.6), 0 0 120px 30px rgba(252, 235, 182, 0.2);
+            opacity: 0.8; z-index: 0;
+        }
+
+        /* Sao băng */
+        .shooting-star {
             position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.8);
-            box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.6), 0 0 20px 5px rgba(255, 182, 193, 0.5);
-            pointer-events: none;
-            z-index: 0;
-            animation: floatUp 10s linear infinite, glow 2s ease-in-out infinite alternate;
+            width: 100px; height: 2px;
+            background: linear-gradient(90deg, rgba(255,255,255,1), rgba(255,255,255,0));
+            transform: rotate(-45deg);
+            animation: shoot 2s linear forwards;
+            opacity: 0; z-index: 1;
         }
 
-        @keyframes floatUp {
-            0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
-            20% { opacity: 1; }
-            80% { opacity: 1; }
-            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
-        }
-
-        @keyframes glow {
-            0% { filter: brightness(1); }
-            100% { filter: brightness(1.5); }
+        @keyframes shoot {
+            0% { transform: translateX(0) translateY(0) rotate(-45deg); opacity: 1; }
+            100% { transform: translateX(-500px) translateY(500px) rotate(-45deg); opacity: 0; }
         }
 
         /* --- MÀN HÌNH CHỜ & PHONG BÌ 3D --- */
         #start-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.3);
-            backdrop-filter: blur(8px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1f1c2c 0%, #928dab 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100; transition: opacity 1.5s ease;
         }
 
-        .envelope-container {
-            position: relative;
-            cursor: pointer;
-            transition: transform 0.5s ease;
-            transform-style: preserve-3d;
-        }
-
-        .envelope-container:hover {
-            transform: translateY(-10px) scale(1.05) rotateX(5deg);
-        }
-
+        .envelope-container { position: relative; cursor: pointer; transition: transform 0.5s ease; transform-style: preserve-3d; }
+        .envelope-container:hover { transform: translateY(-10px) scale(1.05) rotateX(5deg); }
         .envelope {
-            width: 320px;
-            height: 200px;
-            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
-            position: relative;
-            border-radius: 12px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3), inset 0 0 10px rgba(255,255,255,0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 320px; height: 200px; background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            position: relative; border-radius: 12px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.2);
         }
-
         .flap {
-            position: absolute;
-            top: 0; left: 0;
-            border-top: 100px solid #ff5a7c;
-            border-left: 160px solid transparent;
-            border-right: 160px solid transparent;
-            transform-origin: top;
-            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-            z-index: 4;
-            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.15));
+            position: absolute; top: 0; left: 0; border-top: 100px solid #ff5a7c;
+            border-left: 160px solid transparent; border-right: 160px solid transparent;
+            transform-origin: top; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 4;
         }
-
         .envelope:after {
-            content: '';
-            position: absolute;
-            bottom: 0; left: 0;
-            border-bottom: 100px solid #ff8ba7;
-            border-left: 160px solid #ff9db6;
-            border-right: 160px solid #ff9db6;
-            z-index: 3;
-            border-bottom-left-radius: 12px;
-            border-bottom-right-radius: 12px;
+            content: ''; position: absolute; bottom: 0; left: 0;
+            border-bottom: 100px solid #ff8ba7; border-left: 160px solid #ff9db6; border-right: 160px solid #ff9db6;
+            z-index: 3; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;
         }
-
         .seal {
-            position: absolute;
-            top: 75px; left: 50%;
-            transform: translateX(-50%);
-            width: 50px; height: 50px;
-            background: radial-gradient(circle, #ffd700, #daa520);
-            border-radius: 50%;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 24px;
-            z-index: 5;
-            transition: opacity 0.4s;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3), inset 0 2px 5px rgba(255,255,255,0.5);
-            animation: pulseSeal 1.5s infinite;
+            position: absolute; top: 75px; left: 50%; transform: translateX(-50%);
+            width: 55px; height: 55px; background: radial-gradient(circle, #f39c12, #d35400);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 26px; z-index: 5;
+            transition: opacity 0.4s; box-shadow: 0 4px 15px rgba(0,0,0,0.4); animation: pulseSeal 1.5s infinite;
         }
-
         @keyframes pulseSeal {
-            0% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(218, 165, 32, 0.7); }
-            70% { transform: translateX(-50%) scale(1.1); box-shadow: 0 0 0 15px rgba(218, 165, 32, 0); }
-            100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(218, 165, 32, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(243, 156, 18, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
         }
-
         .letter-preview {
-            position: absolute;
-            width: 280px; height: 180px;
-            background: #fffafa;
-            top: 10px; left: 20px;
-            z-index: 2;
-            border-radius: 8px;
-            border: 1px solid #ffd700;
-            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            position: absolute; width: 280px; height: 180px; background: #fffafa;
+            top: 10px; left: 20px; z-index: 2; border-radius: 8px; border: 1px solid #d35400;
             transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
             display: flex; justify-content: center; align-items: center;
-            font-family: 'Dancing Script', cursive;
-            color: #ff4f8a; font-size: 28px;
+            font-family: 'Dancing Script', cursive; color: #ff4f8a; font-size: 28px;
         }
-
-        .envelope-container.open .flap {
-            transform: rotateX(180deg);
-            z-index: 1;
-        }
+        .envelope-container.open .flap { transform: rotateX(180deg); z-index: 1; }
         .envelope-container.open .seal { opacity: 0; }
-        .envelope-container.open .letter-preview {
-            transform: translateY(-130px) scale(1.05);
-            z-index: 3;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        .envelope-container.open .letter-preview { transform: translateY(-130px) scale(1.05); z-index: 3; }
+
+        .hint-text { margin-top: 50px; font-weight: 700; color: white; letter-spacing: 2px; animation: float 2s infinite ease-in-out; text-transform: uppercase; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        /* --- MÀN HÌNH NỘI DUNG CHÍNH --- */
+        #cinematic-container {
+            width: 90%; max-width: 650px; text-align: center; z-index: 10;
+            display: none; flex-direction: column; align-items: center;
         }
 
-        .hint-text {
-            margin-top: 50px;
-            font-weight: 700; color: white; font-size: 18px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            letter-spacing: 1px;
-            animation: float 2s infinite ease-in-out;
+        .story-line {
+            font-size: 22px; line-height: 1.8; font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8); opacity: 0; transform: translateY(20px);
+            transition: opacity 1.5s ease, transform 1.5s ease; margin-bottom: 25px; display: none;
         }
+        .story-line.visible { opacity: 1; transform: translateY(0); display: block; }
+        .highlight { color: #ff7eb3; font-family: 'Dancing Script', cursive; font-size: 34px; font-weight: bold; text-shadow: 0 0 10px rgba(255,126,179,0.5); }
 
-        /* --- KHUNG THIỆP GLASSMORPHISM CHÍNH --- */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            padding: 50px 40px;
-            border-radius: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            border-left: 2px solid rgba(255, 255, 255, 0.9);
-            border-top: 2px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15), inset 0 0 0 2px rgba(255, 215, 0, 0.2); /* Viền vàng kim ẩn */
-            text-align: center;
-            width: 90%; max-width: 600px;
-            z-index: 10;
-            opacity: 0;
-            transform: scale(0.9) translateY(30px);
-            transition: all 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        /* --- MINI GAME: BÙA MAY MẮN --- */
+        .charm-wrapper {
+            perspective: 1000px; display: none; margin-top: 20px; cursor: pointer;
+            width: 140px; height: 200px;
         }
+        .charm {
+            width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .charm.flipped { transform: rotateY(180deg); }
+        .charm-face {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-direction: column;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4); border: 3px solid #ffd700;
+        }
+        .charm-front {
+            background: linear-gradient(135deg, #8e2de2, #4a00e0);
+            color: #ffd700; font-size: 40px; animation: glowCharm 2s infinite alternate;
+        }
+        .charm-front::after { content: 'Chạm để lật 👆'; position: absolute; bottom: 15px; font-size: 14px; color: white; font-family: 'Quicksand', sans-serif; font-weight: bold; }
+        
+        .charm-back {
+            background: linear-gradient(135deg, #ff4f8a, #ff7eb3); transform: rotateY(180deg); color: white; text-align: center; padding: 10px;
+        }
+        .charm-back h2 { font-family: 'Dancing Script', cursive; font-size: 30px; margin-bottom: 10px; color: #ffd700; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+        .charm-back p { font-size: 18px; font-weight: bold; }
 
-        .glass-card.show {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-        }
-
-        h1 {
-            font-family: 'Dancing Script', cursive;
-            font-size: 50px;
-            background: linear-gradient(to right, #ff4f8a, #ff9a9e);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 30px;
-            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.05));
-        }
-
-        #text-container {
-            font-size: 22px; line-height: 1.8; min-height: 180px;
-            white-space: pre-line; font-weight: 600;
-            color: #555;
-            text-shadow: 1px 1px 1px rgba(255,255,255,1);
-        }
-
-        .cursor {
-            display: inline-block; width: 3px; height: 22px;
-            background-color: #ff4f8a;
-            animation: blink 0.7s infinite; vertical-align: middle; margin-left: 2px;
-        }
+        @keyframes glowCharm { from { box-shadow: 0 0 10px rgba(142,45,226,0.5); } to { box-shadow: 0 0 30px rgba(142,45,226,1); } }
 
         .action-btn {
-            margin-top: 35px; padding: 16px 40px;
-            border: none; border-radius: 30px;
-            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
-            color: white; font-size: 18px; font-weight: bold;
-            font-family: 'Quicksand', sans-serif; cursor: pointer;
-            box-shadow: 0 10px 20px rgba(255, 79, 138, 0.4);
-            display: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 2px solid rgba(255, 255, 255, 0.5);
+            margin-top: 30px; padding: 15px 40px; border: none; border-radius: 30px;
+            background: linear-gradient(135deg, #ffd700, #ffa500); color: #000; font-size: 18px; font-weight: bold;
+            font-family: 'Quicksand', sans-serif; cursor: pointer; box-shadow: 0 10px 20px rgba(255, 165, 0, 0.4);
+            display: none; transition: transform 0.3s;
         }
+        .action-btn:hover { transform: scale(1.1); }
 
-        .action-btn:hover {
-            transform: translateY(-5px) scale(1.05);
-            box-shadow: 0 15px 30px rgba(255, 79, 138, 0.6);
-        }
-
-        .music-note {
-            font-size: 14px; margin-top: 25px;
-            font-style: italic; color: #ff4f8a; font-weight: 600;
-            opacity: 0.8;
-        }
+        .firework { position: absolute; pointer-events: none; font-size: 24px; animation: boom 1s ease-out forwards; z-index: 50; }
+        @keyframes boom { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(3) translateY(-30px); opacity: 0; } }
 
         .hidden-audio { position: absolute; width: 1px; height: 1px; top: -9999px; left: -9999px; opacity: 0; }
     </style>
@@ -233,90 +166,128 @@
 
     <iframe class="hidden-audio" id="youtube-audio" src="https://www.youtube.com/embed/jPjQJYKhhk4?enablejsapi=1&autoplay=0&loop=1&playlist=jPjQJYKhhk4" frameborder="0" allow="autoplay"></iframe>
 
+    <div id="sky-wrapper">
+        <div class="moon"></div>
+        <div id="stars-container"></div>
+    </div>
+
     <div id="start-screen">
         <div class="envelope-container" id="envelope">
             <div class="envelope">
                 <div class="flap"></div>
                 <div class="letter-preview">Gửi Bảo Trâm ✨</div>
             </div>
-            <div class="seal" id="seal-icon">💌</div>
+            <div class="seal">💌</div>
         </div>
-        <div class="hint-text">Chạm vào sáp niêm phong để mở thư...</div>
+        <div class="hint-text">Chạm vào sáp niêm phong</div>
     </div>
 
-    <div class="glass-card" id="main-card">
-        <h1>🌸 Gửi Bảo Trâm 🌸</h1>
-        <div>
-            <span id="text-container"></span><span class="cursor" id="cursor"></span>
+    <div id="cinematic-container">
+        <div class="charm-wrapper" id="charm-card">
+            <div class="charm" id="charm-inner">
+                <div class="charm-face charm-front">🔮</div>
+                <div class="charm-face charm-back">
+                    <h2>Bùa Bình An</h2>
+                    <p>Đậu<br>Nguyện Vọng 1</p>
+                    <div style="margin-top:5px; font-size: 24px;">🍀</div>
+                </div>
+            </div>
         </div>
 
         <button class="action-btn" id="btn" onclick="window.location.href='https://www.facebook.com/share/18gLQXBmwp/'">
-            Nhấn vào đây nhé 💌
+            Nhận lời chúc thật 🎁
         </button>
-
-        <div class="music-note">🎵 Đang phát: Phép Màu - MAYDAYs x Minh Tốc</div>
     </div>
 
     <script>
-        const message = `Chúc Bảo Trâm thật bình tĩnh 🌷\nTự tin và làm bài thật tốt ✨\n\nMong rằng kỳ thi THPT sắp tới\nsẽ thuận lợi và đậu NV1 nhé 💖\n\nTin vui đang đợi phía trước 🍀`;
-        
-        let i = 0;
-        const speed = 70; // Tốc độ gõ chữ mượt mà
-        const textContainer = document.getElementById("text-container");
-        const cursor = document.getElementById("cursor");
-        const btn = document.getElementById("btn");
+        const storyTexts = [
+            "<span class='highlight'>Gửi Bảo Trâm...</span>",
+            "Chỉ còn một chặng đường ngắn nữa thôi là kỳ thi quan trọng nhất của tuổi 18 sẽ gõ cửa.",
+            "Mình biết thời gian qua cậu đã vất vả nhiều rồi.",
+            "Những đêm thức trắng ôn bài, những lúc áp lực đến mức chỉ muốn buông xuôi...",
+            "Nhưng cậu thấy không, cậu đã kiên cường vượt qua tất cả để đứng ở đây.",
+            "Điểm số là quan trọng, nhưng sự nỗ lực không ngừng nghỉ của cậu suốt thời gian qua mới là điều rực rỡ nhất.",
+            "Hãy cứ bình tĩnh, tự tin và làm bài bằng tất cả những gì cậu đã cất công gieo trồng.",
+            "Dù kết quả có ra sao, cậu vẫn luôn là niềm tự hào.",
+            "Bước qua cánh cửa phòng thi, một bầu trời mới sẽ mở ra, và sẽ luôn có những người yêu thương, dõi theo cậu.",
+            "Vũ trụ có một món đồ muốn gửi tặng Bảo Trâm..."
+        ];
+
         const envelope = document.getElementById("envelope");
         const startScreen = document.getElementById("start-screen");
-        const mainCard = document.getElementById("main-card");
+        const cinematicContainer = document.getElementById("cinematic-container");
+        const skyWrapper = document.getElementById("sky-wrapper");
+        const starsContainer = document.getElementById("stars-container");
+        const charmCard = document.getElementById("charm-card");
+        const charmInner = document.getElementById("charm-inner");
+        const btn = document.getElementById("btn");
 
-        // Tạo đom đóm lấp lánh ở background
-        function createFireflies() {
-            for (let j = 0; j < 30; j++) {
-                let firefly = document.createElement("div");
-                firefly.className = "firefly";
-                firefly.style.left = Math.random() * 100 + "vw";
-                firefly.style.width = firefly.style.height = (Math.random() * 4 + 2) + "px";
-                firefly.style.animationDuration = (Math.random() * 8 + 5) + "s, 2s";
-                firefly.style.animationDelay = (Math.random() * 5) + "s, " + (Math.random() * 2) + "s";
-                document.body.appendChild(firefly);
+        // 1. Tạo bầu trời sao
+        function createStars() {
+            for (let i = 0; i < 120; i++) {
+                let star = document.createElement("div");
+                star.className = "star";
+                star.style.left = Math.random() * 100 + "%";
+                star.style.top = Math.random() * 100 + "%";
+                let size = Math.random() * 3;
+                star.style.width = size + "px"; star.style.height = size + "px";
+                star.style.animationDuration = (Math.random() * 3 + 1) + "s";
+                starsContainer.appendChild(star);
             }
         }
-        createFireflies();
+        createStars();
 
-        // Xử lý mở thư
+        // 2. Hiệu ứng Parallax (di chuyển bầu trời theo chuột/cảm ứng)
+        document.addEventListener("mousemove", (e) => {
+            let x = (window.innerWidth / 2 - e.pageX) / 40;
+            let y = (window.innerHeight / 2 - e.pageY) / 40;
+            skyWrapper.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        // 3. Tạo sao băng ngẫu nhiên
+        setInterval(() => {
+            if(skyWrapper.style.opacity == "1") {
+                let s = document.createElement("div");
+                s.className = "shooting-star";
+                s.style.top = Math.random() * 30 + "vh";
+                s.style.left = Math.random() * 100 + "vw";
+                skyWrapper.appendChild(s);
+                setTimeout(() => s.remove(), 2000);
+            }
+        }, 4000);
+
+        // 4. Bắt đầu trải nghiệm khi lật phong bì
         envelope.addEventListener('click', () => {
             envelope.classList.add('open');
+            document.getElementById('youtube-audio').contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
             
-            // Ép YouTube phát nhạc
-            const ytIframe = document.getElementById('youtube-audio');
-            ytIframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-            
-            // Đợi chuyển cảnh
             setTimeout(() => {
                 startScreen.style.opacity = '0';
                 setTimeout(() => {
                     startScreen.style.display = 'none';
-                    mainCard.classList.add('show');
-                    setTimeout(typeWriter, 1000); // Bắt đầu gõ chữ
-                }, 1200);
-            }, 1800);
+                    skyWrapper.style.opacity = '1';
+                    cinematicContainer.style.display = 'flex';
+                    playCinematicStory();
+                }, 1500);
+            }, 1500);
         });
 
-        // Hiệu ứng gõ chữ
-        function typeWriter() {
-            if (i < message.length) {
-                if (message.charAt(i) === '\n') {
-                    textContainer.innerHTML += '<br>';
+        // 5. Chạy chữ điện ảnh
+        async function playCinematicStory() {
+            for (let i = 0; i < storyTexts.length; i++) {
+                let line = document.createElement("div");
+                line.className = "story-line";
+                line.innerHTML = storyTexts[i];
+                cinematicContainer.insertBefore(line, charmCard);
+
+                setTimeout(() => { line.classList.add("visible"); }, 100);
+                
+                let readTime = Math.max(3000, storyTexts[i].length * 70); 
+                
+                if (i < storyTexts.length - 1) {
+                    await new Promise(r => setTimeout(r, readTime));
+                    line.classList.remove("visible");
+                    await new Promise(r => setTimeout(r, 800)); 
+                    line.style.display = "none";
                 } else {
-                    textContainer.innerHTML += message.charAt(i);
-                }
-                i++;
-                setTimeout(typeWriter, speed);
-            } else {
-                cursor.style.display = "none";
-                btn.style.display = "inline-block";
-            }
-        }
-    </script>
-</body>
-</html>
+                    // Khi đến câu cuối cùng, hiện thẻ b
