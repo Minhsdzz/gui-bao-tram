@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Bảo Trâm 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ff9ecf, #ffd6e8, #fff0f5, #fbc2eb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- HIỆU ỨNG PHONG BÌ THƯ --- */
+        #start-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.8s ease;
+        }
+
+        .envelope-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .envelope {
+            width: 280px;
+            height: 170px;
+            background: #ff7eb3;
+            position: relative;
+            border-radius: 8px;
+            box-shadow: 0 15px 30px rgba(255, 79, 138, 0.3);
+        }
+
+        .flap {
+            position: absolute;
+            top: 0; left: 0;
+            border-top: 85px solid #ff4f8a;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+        }
+
+        .envelope:after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            border-bottom: 85px solid #ff6a9c;
+            border-left: 140px solid #ff88b6;
+            border-right: 140px solid #ff88b6;
+            z-index: 3;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        .seal {
+            position: absolute;
+            top: 65px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+            z-index: 5;
+            transition: opacity 0.3s;
+            animation: pulseHeart 1.5s infinite;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+        }
+
+        @keyframes pulseHeart {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.15); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        .letter {
+            position: absolute;
+            width: 250px;
+            height: 150px;
+            background: white;
+            top: 10px; left: 15px;
+            z-index: 2;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Dancing Script', cursive;
+            color: #ff4f8a;
+            font-size: 26px;
+            font-weight: bold;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* Khi click mở thư */
+        .envelope-container.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .envelope-container.open .seal {
+            opacity: 0;
+        }
+        .envelope-container.open .letter {
+            transform: translateY(-110px);
+            z-index: 3;
+        }
+
+        .hint-text {
+            margin-top: 40px;
+            font-weight: 700;
+            color: #ff4f8a;
+            font-size: 18px;
+            animation: blink 2s infinite;
+        }
+
+        /* --- KHUNG CHÍNH CỦA THIỆP --- */
+        .container {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px 30px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 550px;
+            color: #4a4a4a;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s, transform 1s;
+        }
+
+        .container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 45px;
+            color: #ff4f8a;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        #text-container {
+            font-size: 20px;
+            line-height: 1.8;
+            min-height: 160px;
+            white-space: pre-line;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 20px;
+            background-color: #ff4f8a;
+            animation: blink 0.7s infinite;
+            vertical-align: middle;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .action-btn {
+            margin-top: 25px;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ff4f8a, #ff7eb3);
+            color: white;
+            font-size: 18px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 79, 138, 0.3);
+            display: none;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(255, 79, 138, 0.5);
+        }
+
+        .heart, .fire {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart { animation: fall linear infinite; opacity: 0.7; }
+        @keyframes fall {
+            from { transform: translateY(-10vh) rotate(0deg); }
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        .fire { font-size: 24px; animation: boom 1s ease-out forwards; }
+        @keyframes boom {
+            0% { transform: scale(0.5) translateY(0); opacity: 1; }
+            50% { transform: scale(1.5) translateY(-20px); opacity: 0.8; }
+            100% { transform: scale(2.5) translateY(-40px); opacity: 0; }
+        }
+
+        .music-note {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-top: 20px;
+            font-style: italic;
+            color: #ff4f8a;
+        }
+
+        .hidden-audio {
+            position: absolute;
+            width: 1px; height: 1px;
+            top: -9999px; left: -9999px;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <iframe class="hidden-audio" id="youtube-audio" src="https://www.youtube.com/embed/jPjQJYKhhk4?enablejsapi=1&autoplay=0&loop=1&playlist=jPjQJYKhhk4" frameborder="0" allow="autoplay"></iframe>
+
+    <div id="start-screen">
+        <div class="envelope-container" id="envelope">
+            <div class="envelope">
+                <div class="flap"></div>
+                <div class="letter">Gửi Bảo Trâm 💖</div>
+            </div>
+            <div class="seal" id="seal-icon">💖</div>
+        </div>
+        <div class="hint-text">Chạm vào trái tim để mở thư nhé!</div>
+    </div>
+
+    <div class="container" id="main-card">
+        <h1>🌸 Gửi Bảo Trâm 🌸</h1>
+        <div>
+            <span id="text-container"></span><span class="cursor" id="cursor"></span>
+        </div>
+
+        <button class="action-btn" id="btn" onclick="window.location.href='https://www.facebook.com/share/18gLQXBmwp/'">
+            Nhấn vào đây 💌
+        </button>
+
+        <div class="music-note">🎵 Đang phát: Phép Màu ✨</div>
+    </div>
+
+    <script>
+        const message = `Chúc Bảo Trâm thật bình tĩnh 🌷\nTự tin và làm bài thật tốt ✨\n\nMong rằng kỳ thi THPT sắp tới\nsẽ thuận lợi và đậu NV1 nhé 💖\n\nTin vui đang đợi phía trước 🍀`;
+        
+        let i = 0;
+        const speed = 65; 
+        const textContainer = document.getElementById("text-container");
+        const cursor = document.getElementById("cursor");
+        const btn = document.getElementById("btn");
+        const envelope = document.getElementById("envelope");
+        const startScreen = document.getElementById("start-screen");
+        const mainCard = document.getElementById("main-card");
+
+        // Bắt đầu khi click vào phong bì
+        envelope.addEventListener('click', () => {
+            // Mở nắp phong bì và rút thư lên
+            envelope.classList.add('open');
+            
+            // Ép YouTube phát nhạc
+            const ytIframe = document.getElementById('youtube-audio');
+            ytIframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+            
+            // Đợi 1.5 giây cho hoạt cảnh thư rút lên xong mới chuyển màn hình
+            setTimeout(() => {
+                startScreen.style.opacity = '0';
+                setTimeout(() => {
+                    startScreen.style.display = 'none';
+                    mainCard.classList.add('show');
+                    // Bắt đầu gõ chữ sau khi chuyển cảnh
+                    setTimeout(typeWriter, 800);
+                }, 800);
+            }, 1500);
+        });
+
+        function typeWriter() {
+            if (i < message.length) {
+                if (message.charAt(i) === '\n') {
+                    textContainer.innerHTML += '<br>';
+                } else {
+                    textContainer.innerHTML += message.charAt(i);
+                }
+                i++;
+                setTimeout(typeWriter, speed);
+            } else {
+                cursor.style.display = "none";
+                btn.style.display = "inline-block";
+                for(let j=0; j<5; j++) {
+                    setTimeout(firework, j*200);
+                }
+            }
+        }
+
+        function createHeart() {
+            const h = document.createElement("div");
+            h.className = "heart";
+            const hearts = ["💖", "🌸", "✨", "🌷"];
+            h.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+            h.style.left = Math.random() * 100 + "vw";
+            h.style.top = "-5vh";
+            h.style.fontSize = (Math.random() * 15 + 15) + "px";
+            h.style.animationDuration = (Math.random() * 4 + 4) + "s";
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 8000);
+        }
+        setInterval(createHeart, 400);
+
+        function firework() {
+            const f = document.createElement("div");
+            f.className = "fire";
+            f.innerHTML = ["✨", "💥", "🎆", "🌟"][Math.floor(Math.random() * 4)];
+            f.style.left = Math.random() * 90 + 5 + "vw";
+            f.style.top = Math.random() * 80 + 10 + "vh";
+            document.body.appendChild(f);
+            setTimeout(() => f.remove(), 1000);
+        }
+        setInterval(firework, 1500);
+
+        document.body.addEventListener('click', function(e) {
+            if(startScreen.style.display === 'none') {
+                const f = document.createElement("div");
+                f.className = "fire";
+                f.innerHTML = "💖";
+                f.style.left = (e.clientX - 10) + "px";
+                f.style.top = (e.clientY - 10) + "px";
+                document.body.appendChild(f);
+                setTimeout(() => f.remove(), 1000);
+            }
+        });
+    </script>
+</body>
+</html>
